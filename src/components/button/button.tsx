@@ -4,9 +4,5 @@ type ButtonProps = {
 };
 
 export const Button = ({ ariaLabel, children }: ButtonProps) => {
-  return (
-    <button className="bg-slate-100 rounded-xl" aria-label={ariaLabel}>
-      {children}
-    </button>
-  );
+  return <button aria-label={ariaLabel}>{children}</button>;
 };
