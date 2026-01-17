@@ -4,5 +4,5 @@ import Image from 'next/image';
 const inter = Inter({ subsets: ['latin'] });
 
 export default function Home() {
-  return <main>Hello world</main>;
+  return <main>Hello world 2026</main>;
 }
