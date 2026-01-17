@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - '**'
+  pull_request:
+    branches:
+      - '**'
+
+jobs:
+  # Job 1: Quality Checks
+  # This runs first. If this fails, the 'test' job will simply be skipped.
+  quality-checks:
+    name: Lint, Prettier & Typecheck
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        task: [eslint, prettier, typecheck]
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '20'
+          cache: 'yarn'
+
+      - name: Install dependencies
+        run: yarn install
+
+      - name: Run ${{ matrix.task }}
+        run: |
+          if [ "${{ matrix.task }}" == "eslint" ]; then
+            yarn lint
+          elif [ "${{ matrix.task }}" == "prettier" ]; then
+            yarn prettier --check src/
+          elif [ "${{ matrix.task }}" == "typecheck" ]; then
+            yarn tsc
+          fi
+
+  # Job 2: Jest Tests
+  test:
+    name: Run Jest Tests
+    runs-on: ubuntu-latest
+    needs: quality-checks
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '20'
+          cache: 'yarn'
+
+      - name: Install dependencies
+        run: yarn install
+
+      - name: Run tests
+        run: yarn jest
