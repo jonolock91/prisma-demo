@@ -10,13 +10,9 @@ on:
 
 jobs:
   # Job 1: Quality Checks
-  # This runs first. If this fails, the 'test' job will simply be skipped.
   quality-checks:
-    name: Lint, Prettier & Typecheck
+    name: Code Quality
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        task: [eslint, prettier, typecheck]
     steps:
       - name: Checkout code
         uses: actions/checkout@v3
@@ -28,17 +24,18 @@ jobs:
           cache: 'yarn'
 
       - name: Install dependencies
-        run: yarn install
+        # '--frozen-lockfile' ensures you use exactly what is in yarn.lock
+        # This is critical for CI consistency.
+        run: yarn install --frozen-lockfile
 
-      - name: Run ${{ matrix.task }}
-        run: |
-          if [ "${{ matrix.task }}" == "eslint" ]; then
-            yarn lint
-          elif [ "${{ matrix.task }}" == "prettier" ]; then
-            yarn prettier --check src/
-          elif [ "${{ matrix.task }}" == "typecheck" ]; then
-            yarn tsc
-          fi
+      - name: Run Lint
+        run: yarn lint
+
+      - name: Run Prettier
+        run: yarn prettier --check src/
+
+      - name: Typecheck
+        run: yarn tsc
 
   # Job 2: Jest Tests
   test:
@@ -56,7 +53,7 @@ jobs:
           cache: 'yarn'
 
       - name: Install dependencies
-        run: yarn install
+        run: yarn install --frozen-lockfile
 
       - name: Run tests
         run: yarn jest
